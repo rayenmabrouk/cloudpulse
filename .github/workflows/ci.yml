@@ -7,7 +7,7 @@
 #   secret-scan        gitleaks over the full Git history
 # test, lint and docker-build-scan are required checks in branch protection:
 # do not rename these job IDs.
-# Third-party actions are pinned to full commit SHAs (Dependabot keeps them current).
+# Third-party actions are pinned to full commit SHAs.
 # ============================================================
 name: CI
 
