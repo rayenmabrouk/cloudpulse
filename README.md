@@ -115,7 +115,7 @@ AWS (VPC, EC2, ECR, S3, SSM, CloudWatch, SNS) · Terraform · Docker · Caddy ·
 
 **CI jobs** (every PR and push): `test` (pytest, Python 3.10 like the image), `lint` (ruff, blocking), `docker-build-scan` (hadolint, build, run the container and require: health check `healthy`, non-root UID, `GET /` 200, API accepts a snippet; then Trivy), `secret-scan` (gitleaks, full history). `test`, `lint` and `docker-build-scan` are required checks.
 
-**Why deployment is only partly automated:** the Learner Lab issues session credentials that expire after about 4 hours and cannot create an OIDC provider. CD and the Terraform pipeline read those credentials from GitHub secrets, refreshed at the start of each lab session with `scripts/refresh-github-aws-secrets.ps1`. Outside a lab session, CD and Terraform runs fail at the AWS login step; CI does not need AWS and always runs.
+**Why deployment is only partly automated:** the Learner Lab issues session credentials that expire after about 4 hours and cannot create an OIDC provider. CD and the Terraform pipeline read those credentials from GitHub secrets, refreshed at the start of each lab session with `scripts/refresh-github-aws-secrets.ps1`. On merges, the AWS steps run only while the repository variable `AWS_DEPLOY` is `enabled`; outside a lab session they are skipped, and the build, scans and static checks still run. A manual run always uses AWS.
 
 ## Local development
 
@@ -201,7 +201,7 @@ To stop all charges: `terraform -chdir=terraform destroy` (ECR images are force-
 
 | Limitation | Consequence | In a real account |
 |---|---|---|
-| Session credentials expire after ~4 h | GitHub secrets refreshed every session; CD/Terraform runs fail outside sessions | OIDC role for GitHub Actions |
+| Session credentials expire after ~4 h | GitHub secrets refreshed every session; AWS steps are switched off outside sessions (`AWS_DEPLOY`) | OIDC role for GitHub Actions |
 | Service control policy denies `s3:GetBucketObjectLockConfiguration` | The AWS provider cannot manage an `aws_s3_bucket` resource (every read fails), so the backup bucket is created by the bootstrap script and only its configuration is in Terraform | A normal `aws_s3_bucket` resource |
 | `iam:CreateRole` and `iam:CreateOpenIDConnectProvider` denied | Broad `LabRole` instead of a least-privilege instance role; no OIDC; no VPC flow logs, S3 replication or DLM snapshot policies (all need a service role) | Dedicated least-privilege roles |
 | Instance stopped between sessions, new public IP on start | sslip.io hostname changes; a redeploy regenerates the certificate and `ALLOWED_HOSTS` | Elastic IP + Route 53 domain |

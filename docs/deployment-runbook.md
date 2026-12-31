@@ -170,7 +170,7 @@ gh pr checks <number> --repo rayenmabrouk/cloudpulse --watch
 gh pr merge <number> --repo rayenmabrouk/cloudpulse --merge --delete-branch
 ```
 
-The merge triggers CD when it touches `dpaste/`, `client/`, `Dockerfile.hardened`, `setup.*`, `package*.json`, `scripts/deploy.sh`, `scripts/backup.sh` or `.github/workflows/cd.yml`. Refresh the AWS secrets first (section 1), otherwise CD fails at the AWS login step. Watch it:
+The merge triggers CD when it touches `dpaste/`, `client/`, `Dockerfile.hardened`, `setup.*`, `package*.json`, `scripts/deploy.sh`, `scripts/backup.sh` or `.github/workflows/cd.yml`. Refresh the AWS secrets first (section 1) and set the repository variable `AWS_DEPLOY` to `enabled`, otherwise CD builds and scans the image but skips the push and deploy. Watch it:
 
 ```powershell
 $RUN = gh run list --repo rayenmabrouk/cloudpulse --workflow cd.yml --limit 1 --json databaseId --jq ".[0].databaseId"
