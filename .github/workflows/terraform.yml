@@ -1,6 +1,8 @@
 # ============================================================
 # CloudPulse - Terraform pipeline
 # PR:    fmt -> validate -> TFLint -> Checkov IaC scan -> plan (shown in the run summary)
+# Plan and apply need a live lab session: automatic runs do them only while the
+# repository variable AWS_DEPLOY is "enabled". Manual runs always plan.
 # Merge: plan -> MANUAL APPROVAL (environment "infrastructure") -> apply the exact saved plan
 # ============================================================
 name: Terraform
@@ -78,6 +80,7 @@ jobs:
   plan:
     name: Plan
     needs: static-checks
+    if: github.event_name == 'workflow_dispatch' || vars.AWS_DEPLOY == 'enabled'
     runs-on: ubuntu-latest
     outputs:
       has_changes: ${{ steps.plan.outputs.has_changes }}
