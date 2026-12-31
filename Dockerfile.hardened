@@ -35,6 +35,10 @@ COPY setup.py setup.cfg ./
 COPY dpaste/__init__.py dpaste/
 RUN pip install --no-cache-dir -e ".[production]"
 
+# dpaste lists tox as a normal dependency. It is test tooling: keep it, and the
+# packages only it needs, out of the runtime image.
+RUN pip uninstall -y tox virtualenv filelock python-discovery distlib
+
 # Copy application code
 COPY . .
 
@@ -52,8 +56,10 @@ LABEL org.opencontainers.image.title="cloudpulse-dpaste" \
       org.opencontainers.image.source="https://github.com/rayenmabrouk/cloudpulse" \
       org.opencontainers.image.licenses="MIT"
 
-# Install runtime dependencies and curl for health check
+# Apply Debian security fixes newer than the base image, then install runtime
+# dependencies and curl for health check
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends libpq5 curl libexpat1 && \
     rm -rf /var/lib/apt/lists/*
 
